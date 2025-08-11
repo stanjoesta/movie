@@ -1,14 +1,19 @@
 import React from 'react';
-import MovieCard from './Moviecard';
+import { Link } from 'react-router-dom';
 
-function MovieList({ movies }) {
+export default function MovieList({ movies }) {
   return (
     <div className="movie-list">
       {movies.map(movie => (
-        <MovieCard key={movie.id} movie={movie} />
+        <Link to={`/movie/${movie.id}`} key={movie.id} className="movie-card">
+          <img src={movie.posterURL} alt={movie.title} />
+          <div className="movie-info">
+            <h2>{movie.title}</h2>
+            <p>{movie.description}</p>
+            <span className="rating">{movie.rating}</span>
+          </div>
+        </Link>
       ))}
     </div>
   );
 }
-
-export default MovieList;

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Routes, Route, useParams, Link } from 'react-router-dom';
 import MovieList from './component/MovieList';
 import AddMovie from './component/AddMovie';
 import Filter from './component/Filter';
@@ -10,15 +11,17 @@ function App() {
       id: 1,
       title: "Inception",
       description: "Un voleur qui s'infiltre dans les rêves.",
-      posterURL: "https://sheetmusiclibrary.website/wp-content/uploads/2020/04/Hans-Zimmer-Inception.jpg",
-      rating: 8.8
+      posterURL: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&q=80",
+      rating: 8.8,
+      trailerURL: "https://www.youtube.com/embed/YoHD9XEInc0"
     },
     {
       id: 2,
       title: "The Dark Knight",
-      description: "Batman contre le Joker.",
-      posterURL: "https://tse2.mm.bing.net/th/id/OIP.8yTXWKVeZCYfJnQN-TnXPgHaHe?cb=thfvnext&rs=1&pid=ImgDetMain&o=7&rm=3",
-      rating: 9.0
+      description: "Batman affronte le Joker.",
+      posterURL: "https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80",
+      rating: 9.0,
+      trailerURL: "https://www.youtube.com/embed/EXeTwQWrcwY"
     }
   ]);
 
@@ -28,28 +31,46 @@ function App() {
     setMovies([...movies, { ...newMovie, id: movies.length + 1 }]);
   };
 
-  const filteredMovies = movies.filter(movie => {
+  const filteredMovies = movies.filter(movie => (
+    movie.title.toLowerCase().includes(filter.title.toLowerCase()) &&
+    (filter.rating === '' || movie.rating >= Number(filter.rating))
+  ));
+
+  // Composant pour la page de détails
+  const MovieDetails = () => {
+    const { id } = useParams();
+    const movie = movies.find(m => m.id === parseInt(id));
+
+    if (!movie) return <div>Film introuvable</div>;
+
     return (
-      movie.title.toLowerCase().includes(filter.title.toLowerCase()) &&
-      (filter.rating === '' || movie.rating >= Number(filter.rating))
+      <div className="movie-details">
+        <Link to="/" className="back-button">← Retour</Link>
+        <h1>{movie.title}</h1>
+        <div className="video-container">
+          <iframe 
+            src={movie.trailerURL}
+            title={`Bande-annonce ${movie.title}`}
+            allowFullScreen
+          />
+        </div>
+        <p>{movie.description}</p>
+      </div>
     );
-  });
+  };
 
   return (
-    <div className="app">
-      <h1>Ma Collection de Films</h1>
-      <Filter filter={filter} setFilter={setFilter} />
-      <AddMovie onAdd={addMovie} />
-      <MovieList movies={filteredMovies} />
-      {filteredMovies.map(movie => (
-        <div key={movie.id}>
-          <h2>{movie.title}</h2>
-          <p>{movie.description}</p>
-          <p>Note: {movie.rating}</p>
-          <img src={movie.posterURL} alt={movie.title} />
-        </div>
-      ))}
-    </div>
+    <Routes>
+      <Route path="/" element={
+        <>
+          <h1>Ma Collection de Films</h1>
+          <Filter filter={filter} setFilter={setFilter} />
+          <AddMovie onAdd={addMovie} />
+          <MovieList movies={filteredMovies} />
+        </>
+      } />
+      <Route path="/movie/:id" element={<MovieDetails />} />
+    </Routes>
   );
 }
 
